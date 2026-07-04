@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monitor Absensi SMK</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; font-family:sans-serif;">
+    <h2>Silahkan Scan untuk Absen Masuk</h2>
+    <div id="qrcode"></div>
+    <p id="timer">Memperbarui dalam 30 detik...</p>
+
+    <script>
+        const salt = "KunciRahasiaSMK123";
+        const qrContainer = document.getElementById("qrcode");
+        const qrcode = new QRCode(qrContainer, { width: 300, height: 300 });
+
+        function generateQR() {
+            const sekarang = new Date();
+            // Format format: YYYYMMDDHHmm
+            const formatWaktu = sekarang.getFullYear() + 
+                String(sekarang.getMonth() + 1).padStart(2, '0') + 
+                String(sekarang.getDate()).padStart(2, '0') + 
+                String(sekarang.getHours()).padStart(2, '0') + 
+                String(sekarang.getMinutes()).padStart(2, '0');
+            
+            // Hash SHA256 (Sama dengan logic di Apps Script)
+            const token = CryptoJS.SHA256(formatWaktu + salt).toString();
+            
+            qrContainer.innerHTML = ""; // Clear sebelumnya
+            new QRCode(qrContainer, { text: token, width: 300, height: 300 });
+        }
+
+        // Loop interval per 30 detik
+        generateQR();
+        setInterval(generateQR, 30000);
+    </script>
+</body>
+</html>
